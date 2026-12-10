@@ -1,0 +1,14 @@
+{
+  "name": "teinte",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Teinte – jeu de réflexion hors ligne",
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^9.1.1",
+    "@capacitor/core": "^9.1.1"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0"
+  }
+}

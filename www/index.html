@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#f6f4ef">
+<title>Teinte – jeu de réflexion</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+<div><h1>Teinte</h1><p class="sub">Peins toute la grille d’une seule couleur.</p></div>
+<div class="bar"><button class="nav" id="prev" aria-label="Niveau précédent">‹</button><b id="lvl"></b><button class="nav" id="nextl" aria-label="Niveau suivant">›</button></div>
+<div class="info"><span>Coups : <b id="mv"></b></span><span id="st"></span></div>
+<div id="board" aria-label="Grille de jeu"></div>
+<div id="pal"></div>
+<div class="tools"><button class="btn alt" id="hint"></button><button class="btn alt" id="daily"></button></div>
+<div id="msg"></div>
+<p class="help">Touche une couleur : ta zone en haut à gauche l’avale et s’agrandit. Fonctionne sans connexion.</p>
+</main>
+<script src="js/game.js"></script>
+</body>
+</html>

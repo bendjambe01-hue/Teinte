@@ -1,0 +1,8 @@
+{
+  "appId": "com.bbau.teinte",
+  "appName": "Teinte",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
