@@ -78,7 +78,7 @@ function load(l,dy){if(dy!==undefined)daily=!!dy;hint=-1;L=l;n=daily?8:Math.min(
 let seed=l*7919+13;if(daily){seed=0;for(const ch of today())seed=seed*31+ch.charCodeAt(0)|0}
 const r=rng(seed);
 do{g=Array.from({length:n*n},()=>Math.floor(r()*k))}while(done(g));
-par=greedy(g);limit=par+(daily||l>=8?2:3);moves=0;over=false;draw()}
+par=greedy(g);limit=par+(daily||l>=8?2:3);moves=0;over=false;draw();saveGame()}
 function stars(l){const s=P.stars[l]||0;return '★'.repeat(s)+'☆'.repeat(3-s)}
 function draw(){
 const b=$('board');b.style.gridTemplateColumns='repeat('+n+',1fr)';
