@@ -1,5 +1,5 @@
 const COLORS=['#ef4444','#f5c518','#22c55e','#3b82f6','#a855f7','#ec4899'];
-2const SYM=['●','▲','■','◆','★','✚'];
+const SYM=['●','▲','■','◆','★','✚'];
 const $=id=>document.getElementById(id);
 let P={max:1,stars:{},hints:3,streak:0,last:''},L=1,daily=false,hint=-1,n=5,k=3,g=[],moves=0,limit=0,par=0,over=false;
 try{const s=JSON.parse(localStorage.getItem('teinte')||'null');if(s&&s.max)P=Object.assign(P,s)}catch(e){}
