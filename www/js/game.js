@@ -1,5 +1,6 @@
 
 const COLORS = ['#ef4444', '#f5c518', '#22c55e', '#3b82f6', '#a855f7', '#ec4899'];
+const OBSTACLE = -1;
 const SYM = ['●', '▲', '■', '◆', '★', '✚'];
 const $ = id => document.getElementById(id);
 
@@ -106,7 +107,10 @@ function today() {
 }
 
 function done(a) {
-  return a.length > 0 && a.every(v => v === a[0]);
+  const playable = a.filter(v => v !== -1);
+
+  return playable.length > 0 &&
+    playable.every(v => v === playable[0]);
 }
 
 function rng(seed) {
@@ -138,7 +142,7 @@ function flood(a, color) {
       if (X < 0 || Y < 0 || X >= n || Y >= n) continue;
 
       const j = Y * n + X;
-      if (a[j] === old) {
+    if (a[j] === old && a[j] !== OBSTACLE) {
         a[j] = color;
         stack.push(j);
       }
@@ -163,7 +167,7 @@ function regionSize(a) {
       if (X < 0 || Y < 0 || X >= n || Y >= n) continue;
 
       const j = Y * n + X;
-      if (!seen.has(j) && a[j] === color) {
+     if (!seen.has(j) && a[j] === color && a[j] !== OBSTACLE) {
         seen.add(j);
         stack.push(j);
       }
@@ -173,6 +177,33 @@ function regionSize(a) {
   return seen.size;
 }
 
+function boardIsConnected(a) {
+  const playable = a.filter(v => v !== OBSTACLE).length;
+  const seen = new Set([0]);
+  const stack = [0];
+
+  while (stack.length) {
+    const i = stack.pop();
+    const x = i % n;
+    const y = Math.floor(i / n);
+
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const X = x + dx;
+      const Y = y + dy;
+
+      if (X < 0 || Y < 0 || X >= n || Y >= n) continue;
+
+      const j = Y * n + X;
+
+      if (!seen.has(j) && a[j] !== OBSTACLE) {
+        seen.add(j);
+        stack.push(j);
+      }
+    }
+  }
+
+  return seen.size === playable;
+}
 function greedy(source) {
   const a = source.slice();
   let count = 0;
@@ -233,7 +264,10 @@ function restoreGame(difficulty) {
   if (!Number.isInteger(s.level) || s.level < 1 || s.level > 80) return false;
   if (!Number.isInteger(s.moves) || s.moves < 0) return false;
   if (!Number.isInteger(s.k) || s.k < 2 || s.k > 6) return false;
-  if (!s.grid.every(v => Number.isInteger(v) && v >= 0 && v < s.k)) return false;
+ if (!s.grid.every(v =>
+  Number.isInteger(v) &&
+  (v === OBSTACLE || (v >= 0 && v < s.k))
+)) return false;
 
   L = s.level;
   n = s.n;
@@ -266,18 +300,32 @@ function startLevel(level) {
   const random = rng(seed);
 
 g = Array.from({ length: n * n }, () => Math.floor(random() * k));
+  if (g[0] === OBSTACLE) {
+  g[0] = 0;
+}
 
 if (done(g)) {
   g[0] = (g[0] + 1) % k;
 }
 
-  par = greedy(g);
-  limit = par + difficulty.margin;
-  moves = 0;
+if (level >= 21) {
+  const obstacleIndex = Math.floor(n * n / 2);
+  const originalColor = g[obstacleIndex];
 
-  drawGame();
-  saveGame();
-  showScreen('game');
+  g[obstacleIndex] = OBSTACLE;
+
+  if (!boardIsConnected(g)) {
+    g[obstacleIndex] = originalColor;
+  }
+}
+
+par = greedy(g);
+limit = par + difficulty.margin;
+moves = 0;
+
+drawGame();
+saveGame();
+showScreen('game');
 }
 
 function starsFor(level) {
@@ -289,9 +337,10 @@ function drawGame() {
   const board = $('board');
   board.style.gridTemplateColumns = 'repeat(' + n + ', 1fr)';
   board.innerHTML = g.map(v =>
-    '<i style="background:' + COLORS[v] + '">' + SYM[v] + '</i>'
-  ).join('');
-
+  v === OBSTACLE
+    ? '<i class="obstacle" aria-label="Obstacle">⬟</i>'
+    : '<i style="background:' + COLORS[v] + '">' + SYM[v] + '</i>'
+).join('');
   $('lvl').textContent = 'Niveau ' + L + ' · ' + DIFFICULTIES[currentDifficulty].name;
   $('mv').textContent = moves + ' / ' + limit;
   $('st').textContent = starsFor(L);
@@ -480,7 +529,7 @@ $('hint').onclick = () => {
   let bestColor = -1;
 
   for (let c = 0; c < k; c++) {
-    if (c === g[0]) continue;
+   if (c === g[0]) continue;
 
     const test = g.slice();
     flood(test, c);
