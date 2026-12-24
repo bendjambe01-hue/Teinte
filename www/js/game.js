@@ -204,6 +204,7 @@ function boardIsConnected(a) {
 
   return seen.size === playable;
 }
+
 function greedy(source) {
   const a = source.slice();
   let count = 0;
@@ -264,10 +265,11 @@ function restoreGame(difficulty) {
   if (!Number.isInteger(s.level) || s.level < 1 || s.level > 80) return false;
   if (!Number.isInteger(s.moves) || s.moves < 0) return false;
   if (!Number.isInteger(s.k) || s.k < 2 || s.k > 6) return false;
- if (!s.grid.every(v =>
-  Number.isInteger(v) &&
-  (v === OBSTACLE || (v >= 0 && v < s.k))
-)) return false;
+
+  if (!s.grid.every(v =>
+    Number.isInteger(v) &&
+    (v === OBSTACLE || (v >= 0 && v < s.k))
+  )) return false;
 
   L = s.level;
   n = s.n;
@@ -282,7 +284,6 @@ function restoreGame(difficulty) {
 
   return true;
 }
-
 function startLevel(level) {
   L = level;
   daily = false;
