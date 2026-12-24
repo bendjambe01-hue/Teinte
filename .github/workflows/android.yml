@@ -2,7 +2,7 @@ name: Build Android Teinte
 
 on:
   push:
-    branches: [main]
+    branches: [main, ameliorations-teinte]
   workflow_dispatch:
 
 permissions:
