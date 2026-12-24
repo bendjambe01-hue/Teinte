@@ -1,110 +1,530 @@
-const COLORS=['#ef4444','#f5c518','#22c55e','#3b82f6','#a855f7','#ec4899'];
-const SYM=['●','▲','■','◆','★','✚'];
-const $=id=>document.getElementById(id);
-let P={max:1,stars:{},hints:3,streak:0,last:''},L=1,daily=false,hint=-1,n=5,k=3,g=[],moves=0,limit=0,par=0,over=false;
-try{const s=JSON.parse(localStorage.getItem('teinte')||'null');if(s&&s.max)P=Object.assign(P,s)}catch(e){}
-function save(){try{localStorage.setItem('teinte',JSON.stringify(P))}catch(e){}}
-function done(a){return a.every(v=>v===a[0])}
-function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function flood(a,c){
-  const o=a[0];
-  if(o===c)return;
-  const st=[0];
-  a[0]=c;
-  while(st.length){
-    const i=st.pop(),x=i%n,y=(i/n)|0;
-    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
-      const X=x+dx,Y=y+dy;
-      if(X<0||Y<0||X>=n||Y>=n)continue;
-      const j=Y*n+X;
-      if(a[j]===o){
-        a[j]=c;
-        st.push(j);
+
+const COLORS = ['#ef4444', '#f5c518', '#22c55e', '#3b82f6', '#a855f7', '#ec4899'];
+const SYM = ['●', '▲', '■', '◆', '★', '✚'];
+const $ = id => document.getElementById(id);
+
+const DIFFICULTIES = {
+  debutant: { name: 'Débutant', size: 0, colors: 0, margin: 4 },
+  amateur: { name: 'Amateur', size: 1, colors: 0, margin: 3 },
+  expert: { name: 'Expert', size: 1, colors: 1, margin: 2 },
+  professionnel: { name: 'Professionnel', size: 2, colors: 1, margin: 1 }
+};
+
+const SEASONS = [
+  { name: 'Découverte', start: 1, end: 20 },
+  { name: 'Nouveaux horizons', start: 21, end: 40 },
+  { name: 'Mystères', start: 41, end: 60 },
+  { name: 'Maîtrise', start: 61, end: 80 }
+];
+
+const DIFFICULTY_KEYS = Object.keys(DIFFICULTIES);
+
+let currentDifficulty = 'debutant';
+let profiles = {};
+let L = 1, daily = false, hint = -1;
+let n = 5, k = 3, g = [], moves = 0, limit = 0, par = 0;
+let over = false;
+let currentScreen = 'home';
+
+function newProfile() {
+  return { max: 1, stars: {}, hints: 3, streak: 0, last: '' };
+}
+
+for (const key of DIFFICULTY_KEYS) profiles[key] = newProfile();
+
+function readJSON(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key) || 'null');
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveProfiles() {
+  try {
+    localStorage.setItem('teinte_progression_v2', JSON.stringify(profiles));
+  } catch (e) {}
+}
+
+function saveAllGames() {
+  try {
+    localStorage.setItem('teinte_parties_v2', JSON.stringify(savedGames));
+  } catch (e) {}
+}
+
+let savedGames = readJSON('teinte_parties_v2') || {};
+
+function migrateOldProgress() {
+  const old = readJSON('teinte');
+  if (!old) return;
+
+  const p = profiles.debutant;
+  p.max = Math.max(1, Math.min(81, Number(old.max) || 1));
+  p.stars = old.stars && typeof old.stars === 'object' ? old.stars : {};
+  p.hints = Number.isFinite(old.hints) ? old.hints : 3;
+  p.streak = Number(old.streak) || 0;
+  p.last = old.last || '';
+}
+
+const existingProfiles = readJSON('teinte_progression_v2');
+
+if (existingProfiles) {
+  for (const key of DIFFICULTY_KEYS) {
+    if (existingProfiles[key]) {
+      profiles[key] = Object.assign(newProfile(), existingProfiles[key]);
+    }
+  }
+} else {
+  migrateOldProgress();
+  saveProfiles();
+}
+
+const oldGame = readJSON('teinte_partie');
+if (!savedGames.debutant && oldGame && Array.isArray(oldGame.grid)) {
+  savedGames.debutant = Object.assign({}, oldGame, { difficulty: 'debutant' });
+  saveAllGames();
+}
+
+function profile() {
+  return profiles[currentDifficulty];
+}
+
+function showScreen(name) {
+  currentScreen = name;
+  document.querySelectorAll('.screen').forEach(screen => {
+    screen.hidden = screen.id !== name;
+  });
+}
+
+function seasonOf(level) {
+  return Math.min(3, Math.floor((level - 1) / 20));
+}
+
+function today() {
+  const d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+}
+
+function done(a) {
+  return a.length > 0 && a.every(v => v === a[0]);
+}
+
+function rng(seed) {
+  return function() {
+    seed |= 0;
+    seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function flood(a, color) {
+  const old = a[0];
+  if (old === color) return;
+
+  const stack = [0];
+  a[0] = color;
+
+  while (stack.length) {
+    const i = stack.pop();
+    const x = i % n;
+    const y = Math.floor(i / n);
+
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const X = x + dx;
+      const Y = y + dy;
+
+      if (X < 0 || Y < 0 || X >= n || Y >= n) continue;
+
+      const j = Y * n + X;
+      if (a[j] === old) {
+        a[j] = color;
+        stack.push(j);
       }
     }
   }
 }
-function saveGame(){
-  try{
-    localStorage.setItem('teinte_partie',JSON.stringify({
-      level:L,
-      n:n,
-      k:k,
-      grid:g,
-      moves:moves,
-      limit:limit,
-      par:par,
-      daily:daily
-    }));
-  }catch(e){}
+
+function regionSize(a) {
+  const color = a[0];
+  const seen = new Set([0]);
+  const stack = [0];
+
+  while (stack.length) {
+    const i = stack.pop();
+    const x = i % n;
+    const y = Math.floor(i / n);
+
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const X = x + dx;
+      const Y = y + dy;
+
+      if (X < 0 || Y < 0 || X >= n || Y >= n) continue;
+
+      const j = Y * n + X;
+      if (!seen.has(j) && a[j] === color) {
+        seen.add(j);
+        stack.push(j);
+      }
+    }
+  }
+
+  return seen.size;
 }
-function clearGame(){
-  try{
-    localStorage.removeItem('teinte_partie');
-  }catch(e){}
+
+function greedy(source) {
+  const a = source.slice();
+  let count = 0;
+
+  while (!done(a) && count < 300) {
+    let best = -1;
+    let bestColor = 0;
+
+    for (let c = 0; c < k; c++) {
+      if (c === a[0]) continue;
+
+      const test = a.slice();
+      flood(test, c);
+      const size = regionSize(test);
+
+      if (size > best) {
+        best = size;
+        bestColor = c;
+      }
+    }
+
+    flood(a, bestColor);
+    count++;
+  }
+
+  return count;
 }
-function restoreGame(){
-  try{
-    const s=JSON.parse(localStorage.getItem('teinte_partie')||'null');
-    if(!s||!Array.isArray(s.grid)||s.grid.length!==s.n*s.n)return false;
-    if(!Number.isInteger(s.level)||!Number.isInteger(s.moves))return false;
-    L=s.level;
-    n=s.n;
-    k=s.k;
-    g=s.grid;
-    moves=s.moves;
-    limit=s.limit;
-    par=s.par;
-    daily=!!s.daily;
-    hint=-1;
-    over=false;
-    draw();
-    return true;
-  }catch(e){
-    return false;
+
+function saveGame() {
+  if (daily || over) return;
+
+  savedGames[currentDifficulty] = {
+    level: L,
+    n,
+    k,
+    grid: g.slice(),
+    moves,
+    limit,
+    par,
+    daily: false,
+    difficulty: currentDifficulty
+  };
+
+  saveAllGames();
+}
+
+function clearGame() {
+  delete savedGames[currentDifficulty];
+  saveAllGames();
+}
+
+function restoreGame(difficulty) {
+  const s = savedGames[difficulty];
+  if (!s || !Array.isArray(s.grid)) return false;
+
+  if (!Number.isInteger(s.n) || s.n < 2 || s.n > 12) return false;
+  if (s.grid.length !== s.n * s.n) return false;
+  if (!Number.isInteger(s.level) || s.level < 1 || s.level > 80) return false;
+  if (!Number.isInteger(s.moves) || s.moves < 0) return false;
+  if (!Number.isInteger(s.k) || s.k < 2 || s.k > 6) return false;
+  if (!s.grid.every(v => Number.isInteger(v) && v >= 0 && v < s.k)) return false;
+
+  L = s.level;
+  n = s.n;
+  k = s.k;
+  g = s.grid.slice();
+  moves = s.moves;
+  limit = Number(s.limit) || 20;
+  par = Number(s.par) || 10;
+  daily = false;
+  hint = -1;
+  over = false;
+
+  return true;
+}
+
+function startLevel(level) {
+  L = level;
+  daily = false;
+  hint = -1;
+  over = false;
+
+  const difficulty = DIFFICULTIES[currentDifficulty];
+  const season = seasonOf(level);
+  const withinSeason = (level - 1) % 20;
+
+  n = Math.min(12, 5 + season * 1 + Math.floor(withinSeason / 7) + difficulty.size);
+  k = Math.min(6, 3 + season + Math.floor(withinSeason / 10) + difficulty.colors);
+
+  let seed = level * 7919 + DIFFICULTY_KEYS.indexOf(currentDifficulty) * 100003 + 13;
+  const random = rng(seed);
+
+g = Array.from({ length: n * n }, () => Math.floor(random() * k));
+
+if (done(g)) {
+  g[0] = (g[0] + 1) % k;
+}
+
+  par = greedy(g);
+  limit = par + difficulty.margin;
+  moves = 0;
+
+  drawGame();
+  saveGame();
+  showScreen('game');
+}
+
+function starsFor(level) {
+  const count = profile().stars[level] || 0;
+  return '★'.repeat(count) + '☆'.repeat(3 - count);
+}
+
+function drawGame() {
+  const board = $('board');
+  board.style.gridTemplateColumns = 'repeat(' + n + ', 1fr)';
+  board.innerHTML = g.map(v =>
+    '<i style="background:' + COLORS[v] + '">' + SYM[v] + '</i>'
+  ).join('');
+
+  $('lvl').textContent = 'Niveau ' + L + ' · ' + DIFFICULTIES[currentDifficulty].name;
+  $('mv').textContent = moves + ' / ' + limit;
+  $('st').textContent = starsFor(L);
+
+  $('prev').disabled = L <= 1;
+  $('nextl').disabled = L >= profile().max || L >= 80;
+
+  $('hint').textContent = '💡 Indice (' + profile().hints + ')';
+  $('daily').textContent = '📅 Défi du jour';
+
+  $('pal').innerHTML = Array.from({ length: k }, (_, c) =>
+    '<button data-c="' + c + '"' +
+    (c === hint ? ' class="hint"' : '') +
+    ' style="background:' + COLORS[c] + '"' +
+    ' aria-label="Couleur ' + (c + 1) + '"' +
+    (c === g[0] || over ? ' disabled' : '') +
+    '>' + SYM[c] + '</button>'
+  ).join('');
+
+  $('msg').innerHTML = '<p>Termine en ' + limit + ' coups ou moins.</p>' +
+    '<button class="btn alt" id="restart">Recommencer</button>';
+
+  $('restart').onclick = () => startLevel(L);
+}
+
+function play(color) {
+  if (over || color === g[0]) return;
+
+  flood(g, color);
+  moves++;
+  hint = -1;
+
+  if (done(g)) {
+    over = true;
+    clearGame();
+
+    const score = moves <= par ? 3 : moves <= par + 1 ? 2 : 1;
+    const p = profile();
+
+    if (score > (p.stars[L] || 0)) p.stars[L] = score;
+    p.max = Math.max(p.max, Math.min(81, L + 1));
+    p.hints = Math.min(p.hints + 1, 9);
+
+    saveProfiles();
+    drawGame();
+
+    $('msg').innerHTML =
+      '<p><b>Bravo ! Niveau terminé !</b></p>' +
+      '<p>' + '★'.repeat(score) + '☆'.repeat(3 - score) + '</p>' +
+      '<button class="btn" id="continue">Continuer</button>' +
+      '<button class="btn alt" id="again">Rejouer</button>';
+
+    $('again').onclick = () => startLevel(L);
+    $('continue').onclick = () => {
+      if (L < 80) {
+        if (L + 1 <= profile().max) {
+          startLevel(L + 1);
+        } else {
+          openLevels(seasonOf(L));
+        }
+      } else {
+        showSeasons();
+        alert('Félicitations ! Tu as terminé les 80 niveaux de cette difficulté !');
+      }
+    };
+
+    return;
+  }
+
+  if (moves >= limit) {
+    over = true;
+    clearGame();
+    drawGame();
+
+    $('msg').innerHTML =
+      '<p>Plus de coups ! Essaie une autre stratégie.</p>' +
+      '<button class="btn" id="retry">Réessayer</button>';
+
+    $('retry').onclick = () => startLevel(L);
+    return;
+  }
+
+  drawGame();
+  saveGame();
+}
+
+function showSeasons() {
+  const p = profile();
+  $('season-list').innerHTML = '';
+
+  SEASONS.forEach((season, index) => {
+    const unlocked = p.max >= season.start;
+    const completed = p.max > season.end;
+
+    const button = document.createElement('button');
+    button.className = 'btn choice';
+    button.disabled = !unlocked;
+    button.textContent =
+      (completed ? '✓ ' : unlocked ? '🌱 ' : '🔒 ') +
+      'Saison ' + (index + 1) + ' – ' + season.name;
+
+    button.onclick = () => openLevels(index);
+    $('season-list').appendChild(button);
+  });
+
+  showScreen('seasons');
+}
+
+function openLevels(seasonIndex) {
+  const season = SEASONS[seasonIndex];
+  const p = profile();
+
+  $('season-title').textContent = 'Saison ' + (seasonIndex + 1) + ' – ' + season.name;
+  $('level-list').innerHTML = '';
+
+  for (let level = season.start; level <= season.end; level++) {
+    const unlocked = level <= p.max;
+
+    const button = document.createElement('button');
+    button.className = 'btn choice';
+    button.disabled = !unlocked;
+
+    button.textContent = unlocked
+      ? 'Niveau ' + level + '  ' + starsFor(level)
+      : '🔒 Niveau ' + level;
+
+    button.onclick = () => startLevel(level);
+    $('level-list').appendChild(button);
+  }
+
+  showScreen('levels');
+}
+
+function showDifficulties() {
+  showScreen('difficulty');
+}
+
+function chooseDifficulty(key) {
+  if (!DIFFICULTIES[key]) return;
+
+  currentDifficulty = key;
+  saveProfiles();
+
+  showSeasons();
+}
+
+$('start').onclick = showDifficulties;
+$('settings').onclick = () => showScreen('settings-screen');
+
+$('difficulty').querySelectorAll('[data-difficulty]').forEach(button => {
+  button.onclick = () => chooseDifficulty(button.dataset.difficulty);
+});
+
+$('difficulty').querySelector('.back').onclick = () => showScreen('home');
+$('seasons').querySelector('.back').onclick = showDifficulties;
+$('levels').querySelector('.back').onclick = showSeasons;
+$('settings-screen').querySelector('.back').onclick = () => showScreen('home');
+
+$('menu').onclick = () => {
+  saveGame();
+  showScreen('home');
+};
+
+$('pal').onclick = event => {
+  const button = event.target.closest('button[data-c]');
+  if (button) play(Number(button.dataset.c));
+};
+
+$('prev').onclick = () => {
+  if (L > 1) startLevel(L - 1);
+};
+
+$('nextl').onclick = () => {
+  if (L < profile().max && L < 80) startLevel(L + 1);
+};
+
+$('hint').onclick = () => {
+  if (over) return;
+
+  if (profile().hints <= 0) {
+    $('msg').innerHTML = '<p>Tu n’as plus d’indices. Termine un niveau pour en gagner un autre !</p>';
+    return;
+  }
+
+  let best = -1;
+  let bestColor = -1;
+
+  for (let c = 0; c < k; c++) {
+    if (c === g[0]) continue;
+
+    const test = g.slice();
+    flood(test, c);
+    const size = regionSize(test);
+
+    if (size > best) {
+      best = size;
+      bestColor = c;
+    }
+  }
+
+  if (bestColor >= 0) {
+    profile().hints--;
+    saveProfiles();
+    hint = bestColor;
+    drawGame();
+    $('msg').innerHTML = '<p>Essaie la couleur entourée !</p>' +
+      '<button class="btn alt" id="restart">Recommencer</button>';
+    $('restart').onclick = () => startLevel(L);
+  }
+};
+
+$('daily').onclick = () => {
+  $('msg').innerHTML = '<p>Le défi du jour sera ajouté dans une prochaine mise à jour.</p>';
+};
+
+function boot() {
+  showScreen('home');
+
+  const savedDifficulty = localStorage.getItem('teinte_difficulte');
+  if (DIFFICULTIES[savedDifficulty]) currentDifficulty = savedDifficulty;
+
+  if (restoreGame(currentDifficulty)) {
+    drawGame();
+    showScreen('game');
   }
 }
-function reg(a){const c=a[0],seen=new Set([0]),st=[0];
-while(st.length){const i=st.pop(),x=i%n,y=(i/n)|0;
-for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=n||Y>=n)continue;const j=Y*n+X;if(!seen.has(j)&&a[j]===c){seen.add(j);st.push(j)}}}
-return seen.size}
-function greedy(a0){const a=a0.slice();let m=0;
-while(!done(a)&&m<300){let best=-1,bc=0;
-for(let c=0;c<k;c++){if(c===a[0])continue;const h=a.slice();flood(h,c);const r=reg(h);if(r>best){best=r;bc=c}}
-flood(a,bc);m++}
-return m}
-function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function load(l,dy){if(dy!==undefined)daily=!!dy;hint=-1;L=l;n=daily?8:Math.min(5+Math.floor((l-1)/3),12);k=daily?5:Math.min(3+Math.floor((l-1)/4),6);
-let seed=l*7919+13;if(daily){seed=0;for(const ch of today())seed=seed*31+ch.charCodeAt(0)|0}
-const r=rng(seed);
-do{g=Array.from({length:n*n},()=>Math.floor(r()*k))}while(done(g));
-par=greedy(g);limit=par+(daily||l>=8?2:3);moves=0;over=false;draw();saveGame()}
-function stars(l){const s=P.stars[l]||0;return '★'.repeat(s)+'☆'.repeat(3-s)}
-function draw(){
-const b=$('board');b.style.gridTemplateColumns='repeat('+n+',1fr)';
-b.innerHTML=g.map(v=>'<i style="background:'+COLORS[v]+'">'+SYM[v]+'</i>').join('');
-$('lvl').textContent=daily?'Défi du jour 🔥 '+P.streak:'Niveau '+L;$('mv').textContent=moves+' / '+limit;$('st').textContent=daily?'':stars(L);
-$('prev').disabled=daily||L<=1;$('nextl').disabled=daily||L>=P.max;
-$('hint').textContent='💡 Indice ('+P.hints+')';$('daily').textContent=P.last===today()?'Défi du jour ✓':'📅 Défi du jour';
-$('pal').innerHTML=Array.from({length:k},(_,c)=>'<button data-c="'+c+'"'+(c===hint?' class="hint"':'')+' style="background:'+COLORS[c]+'" aria-label="Couleur '+(c+1)+'"'+(c===g[0]||over?' disabled':'')+'>'+SYM[c]+'</button>').join('');
-if(!over)$('msg').innerHTML='<p>Termine en '+limit+' coups ou moins.</p><button class="btn alt" id="rs">Recommencer</button>';
-$('rs')&&($('rs').onclick=()=>load(L));
-  }
-function play(c){if(over||c===g[0])return;flood(g,c);moves++;hint=-1;saveGame();
-if(done(g)){over=true;clearGame();const s=moves<=par?3:moves<=par+1?2:1;
-if(daily){if(P.last!==today()){const y=new Date(Date.now()-864e5);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();P.streak=P.last===ys?P.streak+1:1;P.last=today();P.hints=Math.min(P.hints+2,9)}}
-else{if(s>(P.stars[L]||0))P.stars[L]=s;if(L>=P.max)P.max=L+1;P.hints=Math.min(P.hints+1,9);ads.levelDone()}
-save();draw();
-$('msg').innerHTML='<p><b>Bravo !</b> '+'★'.repeat(s)+'☆'.repeat(3-s)+'</p><div class="row"><button class="btn alt" id="rs">Rejouer</button><button class="btn" id="nx">Niveau suivant</button></div>';
-$('rs').onclick=()=>load(L);$('nx').onclick=()=>load(daily?L:L+1,false)}
-else if(moves>=limit){over=true;clearGame();draw();
-$('msg').innerHTML='<p>Plus de coups… essaie une autre stratégie !</p><button class="btn" id="rs">Réessayer</button>';$('rs').onclick=()=>load(L)}
-else draw()}
-$('pal').onclick=e=>{const b=e.target.closest('button');if(b)play(+b.dataset.c)};
-$('prev').onclick=()=>L>1&&load(L-1);
-$('nextl').onclick=()=>L<P.max&&load(L+1);
-const ads={levelDone(){/* À brancher : pub AdMob interstitielle tous les 3 niveaux */},rewarded(cb){/* À brancher : pub vidéo récompensée AdMob, puis appeler cb() */$('msg').innerHTML='<p>Plus d’indices : finis un niveau pour en gagner !</p>'}};
-$('hint').onclick=()=>{if(over)return;const go=()=>{let best=-1,bc=0;for(let c=0;c<k;c++){if(c===g[0])continue;const h=g.slice();flood(h,c);const r=reg(h);if(r>best){best=r;bc=c}}hint=bc;draw()};
-if(P.hints>0){P.hints--;save();go()}else ads.rewarded(()=>{P.hints=1;save();go()})};
-$('daily').onclick=()=>{if(P.last===today()){$('msg').innerHTML='<p>Défi du jour déjà réussi. Reviens demain !</p>';return}load(L,true)};
-if(!restoreGame())load(Math.min(P.max,L),false);
+
+const originalSaveProfiles = saveProfiles;
+saveProfiles = function() {
+  try {
+    localStorage.setItem('teinte_difficulte', currentDifficulty);
+  } catch (e) {}
+  originalSaveProfiles();
+};
+
+boot();
