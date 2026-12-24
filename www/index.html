@@ -1,22 +1,71 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f4ef">
 <title>Teinte – jeu de réflexion</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <main>
-<div><h1>Teinte</h1><p class="sub">Peins toute la grille d’une seule couleur.</p></div>
-<div class="bar"><button class="nav" id="prev" aria-label="Niveau précédent">‹</button><b id="lvl"></b><button class="nav" id="nextl" aria-label="Niveau suivant">›</button></div>
-<div class="info"><span>Coups : <b id="mv"></b></span><span id="st"></span></div>
-<div id="board" aria-label="Grille de jeu"></div>
-<div id="pal"></div>
-<div class="tools"><button class="btn alt" id="hint"></button><button class="btn alt" id="daily"></button></div>
-<div id="msg"></div>
-<p class="help">Touche une couleur : ta zone en haut à gauche l’avale et s’agrandit. Fonctionne sans connexion.</p>
+
+<section id="home" class="screen">
+  <h1>Teinte</h1>
+  <p class="sub">Peins toute la grille d’une seule couleur.</p>
+  <button class="btn" id="start">Jouer</button>
+  <button class="btn alt" id="settings">Paramètres</button>
+</section>
+
+<section id="difficulty" class="screen" hidden>
+  <h2>Choisis ta difficulté</h2>
+  <button class="btn choice" data-difficulty="debutant">Débutant</button>
+  <button class="btn choice" data-difficulty="amateur">Amateur</button>
+  <button class="btn choice" data-difficulty="expert">Expert</button>
+  <button class="btn choice" data-difficulty="professionnel">Professionnel</button>
+  <button class="btn alt back">Retour</button>
+</section>
+
+<section id="seasons" class="screen" hidden>
+  <h2>Choisis ta saison</h2>
+  <div id="season-list"></div>
+  <button class="btn alt back">Retour</button>
+</section>
+
+<section id="levels" class="screen" hidden>
+  <h2 id="season-title">Les niveaux</h2>
+  <div id="level-list"></div>
+  <button class="btn alt back">Retour</button>
+</section>
+
+<section id="game" class="screen" hidden>
+  <h1>Teinte</h1>
+  <div class="bar">
+    <button class="nav" id="prev" aria-label="Niveau précédent">‹</button>
+    <b id="lvl"></b>
+    <button class="nav" id="nextl" aria-label="Niveau suivant">›</button>
+  </div>
+  <div class="info">
+    <span>Coups : <b id="mv"></b></span>
+    <span id="st"></span>
+  </div>
+  <div id="board" aria-label="Grille de jeu"></div>
+  <div id="pal"></div>
+  <div class="tools">
+    <button class="btn alt" id="hint">💡 Indice</button>
+    <button class="btn alt" id="daily">📅 Défi du jour</button>
+  </div>
+  <div id="msg"></div>
+  <button class="btn alt" id="menu">Menu principal</button>
+</section>
+
+<section id="settings-screen" class="screen" hidden>
+  <h2>Paramètres</h2>
+  <p>Les réglages arriveront dans une prochaine étape.</p>
+  <button class="btn alt back">Retour</button>
+</section>
+
 </main>
 <script src="js/game.js"></script>
 </body>
