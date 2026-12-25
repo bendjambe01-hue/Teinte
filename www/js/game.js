@@ -297,13 +297,10 @@ function startLevel(level) {
   n = Math.min(12, 5 + season * 1 + Math.floor(withinSeason / 7) + difficulty.size);
   k = Math.min(6, 3 + season + Math.floor(withinSeason / 10) + difficulty.colors);
 
-  let seed = level * 7919 + DIFFICULTY_KEYS.indexOf(currentDifficulty) * 100003 + 13;
-  const random = rng(seed);
-
-g = Array.from({ length: n * n }, () => Math.floor(random() * k));
-  if (g[0] === OBSTACLE) {
-  g[0] = 0;
-}
+g = Array.from(
+  { length: n * n },
+  () => Math.floor(Math.random() * k)
+);
 
 if (done(g)) {
   g[0] = (g[0] + 1) % k;
