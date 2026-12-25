@@ -10,6 +10,50 @@ let COLORS = PALETTES[0];
 const OBSTACLE = -1;
 const SYM = ['●', '▲', '■', '◆', '★', '✚'];
 const $ = id => document.getElementById(id);
+// Système sonore de Teinte
+let soundEnabled = true;
+let audioContext = null;
+
+function playTone(frequency, duration, type = 'sine') {
+  if (!soundEnabled) return;
+
+  try {
+    const AudioEngine = window.AudioContext || window.webkitAudioContext;
+    if (!AudioEngine) return;
+
+    if (!audioContext) {
+      audioContext = new AudioEngine();
+    }
+
+    if (audioContext.state === 'suspended') {
+      audioContext.resume();
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.type = type;
+    oscillator.frequency.value = frequency;
+
+    gain.gain.setValueAtTime(0.12, audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      audioContext.currentTime + duration
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + duration);
+  } catch (e) {}
+}
+
+function playVictorySound() {
+  playTone(523, 0.2);
+  setTimeout(() => playTone(659, 0.2), 180);
+  setTimeout(() => playTone(784, 0.3), 360);
+}
 
 const DIFFICULTIES = {
   debutant: { name: 'Débutant', size: 0, colors: 0, margin: 4 },
@@ -412,6 +456,8 @@ function drawGame() {
 function play(color) {
   if (over || color === g[0]) return;
 
+  playTone(420, 0.08);
+
   flood(g, color);
   moves++;
   hint = -1;
@@ -419,6 +465,7 @@ function play(color) {
   if (done(g)) {
     over = true;
     clearGame();
+    playVictorySound();
 
     const score = moves <= par ? 3 : moves <= par + 1 ? 2 : 1;
     const p = profile();
@@ -553,6 +600,12 @@ function chooseDifficulty(key) {
 
 $('start').onclick = showDifficulties;
 $('settings').onclick = () => showScreen('settings-screen');
+$('sound-toggle').onclick = () => {
+  soundEnabled = !soundEnabled;
+  $('sound-toggle').textContent = soundEnabled
+    ? '🔊 Son activé'
+    : '🔇 Son désactivé';
+};
 
 $('difficulty').querySelectorAll('[data-difficulty]').forEach(button => {
   button.onclick = () => chooseDifficulty(button.dataset.difficulty);
