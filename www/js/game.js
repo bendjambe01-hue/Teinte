@@ -302,18 +302,31 @@ g = Array.from(
   () => Math.floor(Math.random() * k)
 );
 
-if (done(g)) {
-  g[0] = (g[0] + 1) % k;
-}
-
 if (level >= 21) {
-  const obstacleIndex = Math.floor(n * n / 2);
-  const originalColor = g[obstacleIndex];
+  let obstacleCount = 1;
 
-  g[obstacleIndex] = OBSTACLE;
+  if (level >= 31) obstacleCount = 2;
+  if (level >= 41) obstacleCount = 3;
+  if (level >= 61) obstacleCount = 4;
 
-  if (!boardIsConnected(g)) {
-    g[obstacleIndex] = originalColor;
+  let placed = 0;
+  let attempts = 0;
+
+  while (placed < obstacleCount && attempts < 100) {
+    attempts++;
+
+    const index = Math.floor(Math.random() * g.length);
+
+    if (index === 0 || g[index] === OBSTACLE) continue;
+
+    const originalColor = g[index];
+    g[index] = OBSTACLE;
+
+    if (boardIsConnected(g)) {
+      placed++;
+    } else {
+      g[index] = originalColor;
+    }
   }
 }
 
