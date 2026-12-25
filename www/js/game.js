@@ -1,5 +1,12 @@
 
-const COLORS = ['#ef4444', '#f5c518', '#22c55e', '#3b82f6', '#a855f7', '#ec4899'];
+const PALETTES = [
+  ['#ef4444', '#f5c518', '#22c55e', '#3b82f6', '#a855f7', '#ec4899'],
+  ['#ff8a65', '#ffd54f', '#81c784', '#4dd0e1', '#7986cb', '#f06292'],
+  ['#e76f51', '#e9c46a', '#2a9d8f', '#264653', '#9b5de5', '#f15bb5'],
+  ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#f72585']
+];
+
+let COLORS = PALETTES[0];
 const OBSTACLE = -1;
 const SYM = ['●', '▲', '■', '◆', '★', '✚'];
 const $ = id => document.getElementById(id);
@@ -293,6 +300,8 @@ function startLevel(level) {
   const difficulty = DIFFICULTIES[currentDifficulty];
   const season = seasonOf(level);
   const withinSeason = (level - 1) % 20;
+  // Changer de palette tous les 5 niveaux
+COLORS = PALETTES[Math.floor((level - 1) / 5) % PALETTES.length];
 
 // Taille du plateau : progression avec quelques variations
 const sizePattern = [0, 0, 1, 0, 1, 2, 1, 0, 2, 1];
