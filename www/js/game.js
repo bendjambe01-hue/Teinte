@@ -314,12 +314,14 @@ g = Array.from(
   () => Math.floor(Math.random() * k)
 );
 
-if (level >= 21) {
-  let obstacleCount = 1;
+let obstacleCount = 0;
 
-  if (level >= 31) obstacleCount = 2;
-  if (level >= 41) obstacleCount = 3;
-  if (level >= 61) obstacleCount = 4;
+if (level >= 21 && level <= 30) obstacleCount = 1;
+if (level >= 31 && level <= 40) obstacleCount = 2;
+if (level >= 41 && level <= 60) obstacleCount = 3;
+if (level >= 61) obstacleCount = 4 + Math.floor((level - 61) / 10);
+
+if (obstacleCount > 0) {
 
   let placed = 0;
   let attempts = 0;
