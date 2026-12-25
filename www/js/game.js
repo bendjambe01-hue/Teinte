@@ -436,6 +436,28 @@ function play(color) {
       '<button class="btn" id="continue">Continuer</button>' +
       '<button class="btn alt" id="again">Rejouer</button>';
 
+    const confettiColors = [
+  '#ff595e',
+  '#ffca3a',
+  '#8ac926',
+  '#1982c4',
+  '#a855f7',
+  '#f72585'
+];
+
+for (let i = 0; i < 35; i++) {
+  const piece = document.createElement('span');
+  piece.className = 'confetti';
+  piece.style.left = Math.random() * 100 + '%';
+  piece.style.backgroundColor =
+    confettiColors[Math.floor(Math.random() * confettiColors.length)];
+  piece.style.animationDelay = Math.random() * 0.8 + 's';
+
+  $('msg').appendChild(piece);
+
+  setTimeout(() => piece.remove(), 3500);
+}
+
     $('again').onclick = () => startLevel(L);
     $('continue').onclick = () => {
       if (L < 80) {
