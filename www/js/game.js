@@ -364,7 +364,17 @@ showScreen('game');
 
 function starsFor(level) {
   const count = profile().stars[level] || 0;
-  return '★'.repeat(count) + '☆'.repeat(3 - count);
+
+  const colors = [
+    '☆',
+    '<span class="star-bronze">★</span>',
+    '<span class="star-silver">★</span>',
+    '<span class="star-gold">★</span>'
+  ];
+
+  return Array.from({ length: 3 }, (_, i) =>
+    i < count ? colors[count] : '☆'
+  ).join('');
 }
 
 function drawGame() {
@@ -377,8 +387,7 @@ function drawGame() {
 ).join('');
   $('lvl').textContent = 'Niveau ' + L + ' · ' + DIFFICULTIES[currentDifficulty].name;
   $('mv').textContent = moves + ' / ' + limit;
-  $('st').textContent = starsFor(L);
-
+  $('st').innerHTML = starsFor(L);
   $('prev').disabled = L <= 1;
   $('nextl').disabled = L >= profile().max || L >= 80;
 
@@ -423,7 +432,7 @@ function play(color) {
 
     $('msg').innerHTML =
       '<p><b>Bravo ! Niveau terminé !</b></p>' +
-      '<p>' + '★'.repeat(score) + '☆'.repeat(3 - score) + '</p>' +
+    '<p>' + starsFor(L) + '</p>' +
       '<button class="btn" id="continue">Continuer</button>' +
       '<button class="btn alt" id="again">Rejouer</button>';
 
@@ -497,10 +506,9 @@ function openLevels(seasonIndex) {
     button.className = 'btn choice';
     button.disabled = !unlocked;
 
-    button.textContent = unlocked
-      ? 'Niveau ' + level + '  ' + starsFor(level)
-      : '🔒 Niveau ' + level;
-
+   button.innerHTML = unlocked
+  ? 'Niveau ' + level + '  ' + starsFor(level)
+  : '🔒 Niveau ' + level;
     button.onclick = () => startLevel(level);
     $('level-list').appendChild(button);
   }
@@ -611,3 +619,4 @@ saveProfiles = function() {
 };
 
 boot();
+
