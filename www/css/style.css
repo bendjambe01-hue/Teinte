@@ -88,3 +88,18 @@ button{touch-action:manipulation}
               inset 0 -2px 4px rgba(0,0,0,.25);
   font-size: clamp(12px, 3vw, 20px);
 }
+/* Étoiles de récompense */
+.star-bronze {
+  color: #cd7f32;
+  text-shadow: 0 0 5px #cd7f32;
+}
+
+.star-silver {
+  color: #c0c0c0;
+  text-shadow: 0 0 5px #ffffff;
+}
+
+.star-gold {
+  color: #ffd700;
+  text-shadow: 0 0 8px #ffd700;
+}
