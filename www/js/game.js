@@ -294,9 +294,21 @@ function startLevel(level) {
   const season = seasonOf(level);
   const withinSeason = (level - 1) % 20;
 
-  n = Math.min(12, 5 + season * 1 + Math.floor(withinSeason / 7) + difficulty.size);
-  k = Math.min(6, 3 + season + Math.floor(withinSeason / 10) + difficulty.colors);
+// Taille du plateau : progression avec quelques variations
+const sizePattern = [0, 0, 1, 0, 1, 2, 1, 0, 2, 1];
 
+n = Math.min(
+  12,
+  5 + season + sizePattern[withinSeason % sizePattern.length] + difficulty.size
+);
+
+// Nombre de couleurs : alternance pour varier les défis
+const colorPattern = [0, 1, 0, 1, 2, 1, 0, 2, 1, 0];
+
+k = Math.min(
+  6,
+  3 + Math.floor(season / 2) + colorPattern[withinSeason % colorPattern.length] + difficulty.colors
+);
 g = Array.from(
   { length: n * n },
   () => Math.floor(Math.random() * k)
