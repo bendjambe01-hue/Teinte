@@ -591,26 +591,48 @@ function openLevels(seasonIndex) {
   const season = SEASONS[seasonIndex];
   const p = profile();
 
-  $('season-title').textContent = 'Saison ' + (seasonIndex + 1) + ' – ' + season.name;
+  $('season-title').textContent =
+    'Saison ' + (seasonIndex + 1) + ' – ' + season.name;
+
   $('level-list').innerHTML = '';
 
   for (let level = season.start; level <= season.end; level++) {
     const unlocked = level <= p.max;
+    const stars = p.stars[level] || 0;
+    const completed = stars > 0;
 
     const button = document.createElement('button');
-    button.className = 'btn choice';
-    button.disabled = !unlocked;
+    button.className = 'btn choice level-card';
 
-   button.innerHTML = unlocked
-  ? 'Niveau ' + level + '  ' + starsFor(level)
-  : '🔒 Niveau ' + level;
-    button.onclick = () => startLevel(level);
+    if (!unlocked) {
+      button.classList.add('level-locked');
+      button.disabled = true;
+      button.innerHTML =
+        '<span class="level-number">🔒 Niveau ' + level + '</span>' +
+        '<span class="level-status">À débloquer</span>';
+    } else {
+      button.classList.add(
+        completed ? 'level-completed' : 'level-available'
+      );
+
+      button.innerHTML =
+        '<span class="level-number">' +
+        (completed ? '🏆 ' : '🎨 ') +
+        'Niveau ' + level +
+        '</span>' +
+        '<span class="level-stars">' + starsFor(level) + '</span>' +
+        '<span class="level-status">' +
+        (completed ? 'Terminé' : 'À jouer') +
+        '</span>';
+
+      button.onclick = () => startLevel(level);
+    }
+
     $('level-list').appendChild(button);
   }
 
   showScreen('levels');
 }
-
 function showDifficulties() {
   showScreen('difficulty');
 }
