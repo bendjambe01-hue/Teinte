@@ -541,21 +541,47 @@ for (let i = 0; i < 35; i++) {
 
 function showSeasons() {
   const p = profile();
-  $('season-list').innerHTML = '';
+  const seasonList = $('season-list');
+  seasonList.innerHTML = '';
+
+  const seasonStyles = [
+    { icon: '🌸', theme: 'spring', subtitle: 'Le début de l’aventure' },
+    { icon: '☀️', theme: 'summer', subtitle: 'De nouveaux horizons' },
+    { icon: '🍂', theme: 'autumn', subtitle: 'Explore les mystères' },
+    { icon: '❄️', theme: 'winter', subtitle: 'Deviens maître des couleurs' }
+  ];
 
   SEASONS.forEach((season, index) => {
     const unlocked = p.max >= season.start;
     const completed = p.max > season.end;
+    const progress = Math.max(
+      0,
+      Math.min(20, p.max - season.start)
+    );
 
+    const style = seasonStyles[index];
     const button = document.createElement('button');
-    button.className = 'btn choice';
+
+    button.className = 'btn choice season-card ' + style.theme;
     button.disabled = !unlocked;
-    button.textContent =
-      (completed ? '✓ ' : unlocked ? '🌱 ' : '🔒 ') +
-      'Saison ' + (index + 1) + ' – ' + season.name;
+
+    button.innerHTML = `
+      <span class="season-icon">${style.icon}</span>
+      <span class="season-content">
+        <strong>Saison ${index + 1} – ${season.name}</strong>
+        <small>${style.subtitle}</small>
+        <small>Niveaux ${season.start} à ${season.end}</small>
+        <span class="season-progress">
+          <span style="width:${progress * 5}%"></span>
+        </span>
+        <small>${completed ? '✓ Saison terminée' :
+          unlocked ? progress + ' / 20 niveaux terminés' :
+          '🔒 Saison verrouillée'}</small>
+      </span>
+    `;
 
     button.onclick = () => openLevels(index);
-    $('season-list').appendChild(button);
+    seasonList.appendChild(button);
   });
 
   showScreen('seasons');
