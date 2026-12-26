@@ -151,3 +151,80 @@ button{touch-action:manipulation}
     opacity: 0;
   }
 }
+/* Cartes pastel des saisons */
+#season-list .season-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  min-height: 125px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 20px;
+  color: #303653;
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 4px 12px rgba(50, 50, 80, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#season-list .season-card:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.season-icon {
+  font-size: 2.5rem;
+  flex-shrink: 0;
+}
+
+.season-content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.season-content strong {
+  font-size: 1rem;
+}
+
+.season-content small {
+  font-size: 0.78rem;
+  color: #55566b;
+}
+
+.season-progress {
+  display: block;
+  height: 7px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.season-progress span {
+  display: block;
+  height: 100%;
+  border-radius: 10px;
+  background: #7778ed;
+  transition: width 0.3s ease;
+}
+
+#season-list .spring {
+  background: linear-gradient(120deg, #ffe1ed, #fff1f6);
+}
+
+#season-list .summer {
+  background: linear-gradient(120deg, #fff0bd, #fff8df);
+}
+
+#season-list .autumn {
+  background: linear-gradient(120deg, #f9dfc9, #fff0e3);
+}
+
+#season-list .winter {
+  background: linear-gradient(120deg, #dceaff, #f0f6ff);
+}
+
+#season-list .season-card:disabled {
+  opacity: 0.55;
+}
