@@ -228,3 +228,53 @@ button{touch-action:manipulation}
 #season-list .season-card:disabled {
   opacity: 0.55;
 }
+
+/* Cartes pastel des niveaux */
+#level-list .level-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  align-items: center;
+  min-height: 64px;
+  padding: 12px 16px;
+  border: 1px solid rgba(70, 70, 110, .08);
+  border-radius: 16px;
+  color: #303653;
+  text-align: left;
+  white-space: normal;
+  box-shadow: 0 3px 10px rgba(50, 50, 80, .06);
+}
+
+#level-list .level-number {
+  font-weight: 700;
+}
+
+#level-list .level-stars {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+#level-list .level-status {
+  font-size: .75rem;
+  color: #66677a;
+}
+
+#level-list .level-available {
+  background: linear-gradient(120deg,#eef1ff,#f8f6ff);
+}
+
+#level-list .level-completed {
+  background: linear-gradient(120deg,#fff0c7,#fff9e8);
+  border-color: #f0d68b;
+}
+
+#level-list .level-locked {
+  background: linear-gradient(120deg,#ececf0,#f6f6f8);
+  opacity: .65;
+}
+
+#level-list .level-card:not(:disabled):active {
+  transform: scale(.98);
+}
