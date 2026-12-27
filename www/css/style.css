@@ -748,3 +748,17 @@ h1 {
   25% { rotate: 5deg; }
   75% { rotate: -5deg; }
 }
+
+/* Effet lumineux des boutons de l'accueil */
+.home-actions .btn {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.home-actions .btn:hover {
+  transform: translateY(-4px) scale(1.04);
+  box-shadow: 0 8px 20px rgba(150, 120, 230, 0.35);
+}
+
+.home-actions .btn:active {
+  transform: scale(0.96);
+}
