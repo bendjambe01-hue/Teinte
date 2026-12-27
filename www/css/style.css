@@ -166,6 +166,7 @@ button{touch-action:manipulation}
     opacity: 0;
   }
 }
+
 /* Cartes pastel des saisons */
 #season-list .season-card {
   display: flex;
@@ -180,7 +181,18 @@ button{touch-action:manipulation}
   white-space: normal;
   box-shadow: 0 4px 12px rgba(50, 50, 80, 0.08);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+  animation: seasonGlow 3s ease-in-out infinite;
 }
+
+@keyframes seasonGlow {
+  0%, 100% {
+    box-shadow: 0 4px 12px rgba(150, 130, 210, 0.10);
+  }
+  50% {
+    box-shadow: 0 6px 20px rgba(170, 130, 230, 0.28);
+  }
+}
+
 
 #season-list .season-card:not(:disabled):active {
   transform: scale(0.98);
