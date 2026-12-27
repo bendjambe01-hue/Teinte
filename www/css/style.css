@@ -402,3 +402,14 @@ button{touch-action:manipulation}
     opacity: 1;
   }
 }
+
+/* Effet lumineux sur la couleur sélectionnée */
+#pal button.selected-color {
+  box-shadow:
+    0 0 0 3px white,
+    0 0 0 6px #a855f7,
+    0 0 18px 6px rgba(168, 85, 247, 0.6);
+  transform: scale(1.12);
+  position: relative;
+  z-index: 2;
+}
