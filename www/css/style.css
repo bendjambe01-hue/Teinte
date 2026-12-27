@@ -652,3 +652,19 @@ h1 {
     transform: translateY(0) scale(1);
   }
 }
+
+/* Pulsation douce du bouton Jouer */
+.home-play {
+  animation: playPulse 2s ease-in-out infinite;
+}
+
+@keyframes playPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 4px 12px rgba(120, 100, 220, 0.2);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow: 0 6px 22px rgba(120, 100, 220, 0.5);
+  }
+}
