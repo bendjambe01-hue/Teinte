@@ -789,3 +789,17 @@ h1 {
     opacity: 1;
   }
 }
+
+/* Petit effet interactif sur les cartes des saisons */
+#season-list .season-card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+#season-list .season-card:not(:disabled):hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 8px 22px rgba(150, 120, 230, 0.3);
+}
+
+#season-list .season-card:not(:disabled):active {
+  transform: scale(0.96);
+}
