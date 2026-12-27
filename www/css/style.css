@@ -256,6 +256,7 @@ button{touch-action:manipulation}
   opacity: 0.55;
 }
 
+
 /* Cartes pastel des niveaux */
 #level-list .level-card {
   display: grid;
@@ -270,7 +271,14 @@ button{touch-action:manipulation}
   text-align: left;
   white-space: normal;
   box-shadow: 0 3px 10px rgba(50, 50, 80, .06);
+  transition: transform .2s ease, box-shadow .2s ease;
 }
+
+#level-list .level-card:not(:disabled):active {
+  transform: scale(1.04);
+  box-shadow: 0 6px 18px rgba(150, 130, 210, .22);
+}
+
 
 #level-list .level-number {
   font-weight: 700;
