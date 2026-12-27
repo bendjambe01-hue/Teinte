@@ -723,3 +723,20 @@ h1 {
     transform: translateY(-8px) scale(1.12);
   }
 }
+
+/* Animation lumineuse du logo */
+.logo-symbol {
+  display: inline-block;
+  animation: logoGlow 2.5s ease-in-out infinite;
+}
+
+@keyframes logoGlow {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 3px rgba(168, 133, 230, 0.3));
+  }
+  50% {
+    transform: scale(1.12);
+    filter: drop-shadow(0 0 14px rgba(168, 133, 230, 0.8));
+  }
+}
