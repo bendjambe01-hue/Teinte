@@ -536,3 +536,17 @@ button{touch-action:manipulation}
     box-shadow: 0 6px 20px rgba(120, 100, 220, 0.5);
   }
 }
+
+/* Animation douce du bouton Rejouer */
+#msg.victory-message #again {
+  animation: againBounce 2s ease-in-out infinite;
+}
+
+@keyframes againBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
