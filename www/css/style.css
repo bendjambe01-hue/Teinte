@@ -499,3 +499,22 @@ button{touch-action:manipulation}
   position: relative;
   z-index: 2;
 }
+
+/* Halo lumineux des étoiles de victoire */
+#msg.victory-message p:nth-child(2) {
+  animation: starGlow 1.5s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+
+@keyframes starGlow {
+  from {
+    transform: scale(1);
+    filter: brightness(1);
+    text-shadow: 0 0 4px rgba(255, 210, 80, 0.3);
+  }
+  to {
+    transform: scale(1.2);
+    filter: brightness(1.5);
+    text-shadow: 0 0 12px rgba(255, 210, 80, 0.9);
+  }
+}
