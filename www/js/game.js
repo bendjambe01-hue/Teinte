@@ -424,10 +424,12 @@ function starsFor(level) {
 function drawGame() {
   const board = $('board');
   board.style.gridTemplateColumns = 'repeat(' + n + ', 1fr)';
-  board.innerHTML = g.map(v =>
+ board.innerHTML = g.map((v, index) =>
   v === OBSTACLE
     ? '<i class="obstacle" aria-label="Obstacle">⬟</i>'
-    : '<i style="background:' + COLORS[v] + '">' + SYM[v] + '</i>'
+    : '<i class="color-tile" style="background:' + COLORS[v] +
+      ';animation-delay:' + (index * 12) + 'ms">' +
+      SYM[v] + '</i>'
 ).join('');
   $('lvl').textContent = 'Niveau ' + L + ' · ' + DIFFICULTIES[currentDifficulty].name;
   $('mv').textContent = moves + ' / ' + limit;
