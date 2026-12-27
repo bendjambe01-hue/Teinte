@@ -284,12 +284,27 @@ button{touch-action:manipulation}
   font-weight: 700;
 }
 
+
 #level-list .level-stars {
   grid-column: 2;
   grid-row: 1 / span 2;
   font-size: 1.05rem;
   white-space: nowrap;
+  animation: starShine 2s ease-in-out infinite;
+  transform-origin: center;
 }
+
+@keyframes starShine {
+  0%, 100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.15);
+    filter: brightness(1.3);
+  }
+}
+
 
 #level-list .level-status {
   font-size: .75rem;
