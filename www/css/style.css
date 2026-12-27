@@ -724,10 +724,12 @@ h1 {
   }
 }
 
-/* Animation lumineuse du logo */
+/* Animation lumineuse et rotation du logo */
 .logo-symbol {
   display: inline-block;
-  animation: logoGlow 2.5s ease-in-out infinite;
+  animation:
+    logoGlow 2.5s ease-in-out infinite,
+    logoRotate 6s ease-in-out infinite;
 }
 
 @keyframes logoGlow {
@@ -739,4 +741,10 @@ h1 {
     transform: scale(1.12);
     filter: drop-shadow(0 0 14px rgba(168, 133, 230, 0.8));
   }
+}
+
+@keyframes logoRotate {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: 5deg; }
+  75% { rotate: -5deg; }
 }
