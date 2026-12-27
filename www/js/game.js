@@ -471,6 +471,10 @@ function play(color) {
   moves++;
   hint = -1;
 
+  const board = $('board');
+  board.classList.remove('shake');
+  void board.offsetWidth;
+  board.classList.add('shake');
   if (done(g)) {
     over = true;
     clearGame();
