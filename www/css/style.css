@@ -24,7 +24,18 @@ h1{margin:0;font-size:1.5rem;letter-spacing:.5px;text-align:center}
 
 /* Animation du message de victoire */
 #msg.victory-message {
-  animation: victoryPop .5s ease both;
+  animation:
+    victoryPop .5s ease both,
+    victoryHalo 2.5s ease-in-out infinite;
+}
+
+@keyframes victoryHalo {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(170, 140, 255, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(170, 140, 255, 0.55);
+  }
 }
 
 @keyframes victoryPop {
