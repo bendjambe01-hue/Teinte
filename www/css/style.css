@@ -636,3 +636,19 @@ button{touch-action:manipulation}
   filter: brightness(1.05);
   transition: box-shadow 0.2s ease, filter 0.2s ease;
 }
+
+/* Animation douce du titre Teinte */
+h1 {
+  animation: titleAppear 1s ease-out both;
+}
+
+@keyframes titleAppear {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
