@@ -402,6 +402,9 @@ limit = par + difficulty.margin;
 moves = 0;
 
 drawGame();
+  $('board').classList.remove('level-transition');
+void $('board').offsetWidth;
+$('board').classList.add('level-transition');
 saveGame();
 showScreen('game');
 }
