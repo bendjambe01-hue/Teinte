@@ -502,6 +502,8 @@ button{touch-action:manipulation}
 
 /* Halo lumineux des étoiles de victoire */
 #msg.victory-message p:nth-child(2) {
+  font-size: 1.8rem;
+  letter-spacing: 6px;
   animation: starGlow 1.5s ease-in-out infinite alternate;
   transform-origin: center;
 }
