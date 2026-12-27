@@ -186,19 +186,36 @@ button{touch-action:manipulation}
   border-radius: 2px;
   animation: confettiFall 2.5s ease-in forwards;
   pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* Vitesses variées des confettis */
+.confetti:nth-child(2n) {
+  animation-duration: 2s;
+}
+
+.confetti:nth-child(3n) {
+  animation-duration: 3s;
+}
+
+.confetti:nth-child(4n) {
+  border-radius: 50%;
 }
 
 @keyframes confettiFall {
   0% {
-    transform: translateY(0) rotate(0deg);
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(25px, 110px) rotate(360deg);
     opacity: 1;
   }
   100% {
-    transform: translateY(220px) rotate(720deg);
+    transform: translate(-20px, 220px) rotate(720deg);
     opacity: 0;
   }
 }
-
 /* Cartes pastel des saisons */
 #season-list .season-card {
   display: flex;
