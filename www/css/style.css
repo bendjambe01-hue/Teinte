@@ -504,10 +504,11 @@ button{touch-action:manipulation}
 #msg.victory-message p:nth-child(2) {
   font-size: 1.8rem;
   letter-spacing: 6px;
-  animation: starGlow 1.5s ease-in-out infinite alternate;
+  position: relative;
   transform-origin: center;
+  animation: starGlow 1.5s ease-in-out infinite alternate,
+             starSparkle 2s ease-in-out infinite;
 }
-
 @keyframes starGlow {
   from {
     transform: scale(1);
@@ -564,5 +565,19 @@ button{touch-action:manipulation}
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes starSparkle {
+  0%, 100% {
+    text-shadow:
+      0 0 8px rgba(255, 210, 80, 0.5),
+      0 0 16px rgba(255, 255, 255, 0.2);
+  }
+  50% {
+    text-shadow:
+      0 0 12px rgba(255, 210, 80, 1),
+      0 0 24px rgba(255, 255, 255, 0.9),
+      0 0 32px rgba(255, 190, 50, 0.7);
   }
 }
