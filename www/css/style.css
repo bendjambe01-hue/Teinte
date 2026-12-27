@@ -471,7 +471,10 @@ button{touch-action:manipulation}
 /* Animation des cases colorées */
 #board .color-tile {
   animation: tileAppear .35s ease both;
-  transition: background .25s ease, transform .2s ease;
+  transition:
+    background-color .45s ease,
+    transform .3s ease,
+    filter .3s ease;
 }
 
 @keyframes tileAppear {
