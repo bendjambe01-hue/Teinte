@@ -598,3 +598,10 @@ button{touch-action:manipulation}
   transform: scale(0.94);
   transition: transform 0.12s ease;
 }
+
+/* Halo lumineux au survol des boutons */
+.btn:hover {
+  box-shadow: 0 0 14px rgba(168, 133, 230, 0.45);
+  filter: brightness(1.05);
+  transition: box-shadow 0.2s ease, filter 0.2s ease;
+}
