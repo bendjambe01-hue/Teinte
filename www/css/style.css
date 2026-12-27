@@ -378,6 +378,21 @@ button{touch-action:manipulation}
   font-weight: 800;
   letter-spacing: 2px;
   box-shadow: 0 5px 15px rgba(150,110,210,.25);
+  animation: playBounce 2s ease-in-out infinite;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.home-play:active {
+  transform: scale(.94);
+}
+
+@keyframes playBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
 }
 
 .home-footer {
