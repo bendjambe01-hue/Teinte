@@ -422,6 +422,7 @@ function starsFor(level) {
 }
 
 function drawGame() {
+    $('msg').classList.remove('victory-message');
   const board = $('board');
   board.style.gridTemplateColumns = 'repeat(' + n + ', 1fr)';
  board.innerHTML = g.map((v, index) =>
@@ -471,7 +472,7 @@ function play(color) {
     over = true;
     clearGame();
     playVictorySound();
-
+  
     const score = moves <= par ? 3 : moves <= par + 1 ? 2 : 1;
     const p = profile();
 
@@ -487,6 +488,7 @@ function play(color) {
     '<p>' + starsFor(L) + '</p>' +
       '<button class="btn" id="continue">Continuer</button>' +
       '<button class="btn alt" id="again">Rejouer</button>';
+    $('msg').classList.add('victory-message');
 
     const confettiColors = [
   '#ff595e',
