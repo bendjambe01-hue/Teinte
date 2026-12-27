@@ -581,3 +581,14 @@ button{touch-action:manipulation}
       0 0 32px rgba(255, 190, 50, 0.7);
   }
 }
+
+/* Petite secousse du plateau */
+#board.shake {
+  animation: boardShake .3s ease;
+}
+
+@keyframes boardShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
