@@ -37,6 +37,21 @@ button{touch-action:manipulation}
   width: 100%;
 }
 
+/* Transition douce entre les écrans */
+.screen:not([hidden]) {
+  animation: screenFade .35s ease both;
+}
+
+@keyframes screenFade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 .screen[hidden] {
   display: none !important;
 }
