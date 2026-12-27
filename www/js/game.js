@@ -442,7 +442,10 @@ function drawGame() {
 
   $('pal').innerHTML = Array.from({ length: k }, (_, c) =>
     '<button data-c="' + c + '"' +
-    (c === hint ? ' class="hint"' : '') +
+    ' class="' +
+    (c === hint ? 'hint ' : '') +
+    (c === g[0] ? 'selected-color' : '') +
+    '"' +
     ' style="background:' + COLORS[c] + '"' +
     ' aria-label="Couleur ' + (c + 1) + '"' +
     (c === g[0] || over ? ' disabled' : '') +
