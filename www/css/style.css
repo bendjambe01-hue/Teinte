@@ -381,3 +381,24 @@ button{touch-action:manipulation}
 @keyframes colorPulse {
   to { transform: scale(1.08); }
 }
+
+/* Animation des cases colorées */
+#board .color-tile {
+  animation: tileAppear .35s ease both;
+  transition: background .25s ease, transform .2s ease;
+}
+
+@keyframes tileAppear {
+  0% {
+    transform: scale(.65);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
