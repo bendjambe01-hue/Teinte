@@ -592,3 +592,9 @@ button{touch-action:manipulation}
   20%, 60% { transform: translateX(-4px); }
   40%, 80% { transform: translateX(4px); }
 }
+
+/* Petit rebond des boutons au toucher */
+.btn:active {
+  transform: scale(0.94);
+  transition: transform 0.12s ease;
+}
