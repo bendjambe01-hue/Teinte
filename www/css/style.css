@@ -520,3 +520,19 @@ button{touch-action:manipulation}
     text-shadow: 0 0 12px rgba(255, 210, 80, 0.9);
   }
 }
+
+/* Animation du bouton Continuer */
+#msg.victory-message #continue {
+  animation: continuePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes continuePulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 4px 12px rgba(120, 100, 220, 0.2);
+  }
+  50% {
+    transform: scale(1.06);
+    box-shadow: 0 6px 20px rgba(120, 100, 220, 0.5);
+  }
+}
