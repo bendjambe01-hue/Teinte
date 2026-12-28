@@ -366,6 +366,24 @@ button{touch-action:manipulation}
   background: linear-gradient(120deg,#eef1ff,#f8f6ff);
 }
 
+#level-list .level-available {
+  animation: level-glow 2s ease-in-out infinite;
+  box-shadow: 0 0 0 3px #d8c8ff,
+              0 0 14px rgba(185, 167, 237, 0.8);
+  transform: scale(1.05);
+}
+
+@keyframes level-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 3px #d8c8ff,
+                0 0 8px rgba(185, 167, 237, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 4px #b9a7ed,
+                0 0 18px rgba(185, 167, 237, 1);
+  }
+}
+
 #level-list .level-completed {
   background: linear-gradient(120deg,#fff0c7,#fff9e8);
   border-color: #f0d68b;
