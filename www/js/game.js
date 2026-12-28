@@ -678,15 +678,22 @@ function openLevels(seasonIndex) {
 
     let d = 'M ' + points[0].x + ' ' + points[0].y;
 
-    for (let i = 1; i < points.length; i++) {
-      const previous = points[i - 1];
-      const current = points[i];
-      const middleY = (previous.y + current.y) / 2;
+ for (let i = 1; i < points.length; i++) {
+  const previous = points[i - 1];
+  const current = points[i];
 
-      d += ' Q ' + previous.x + ' ' + middleY +
-           ' ' + current.x + ' ' + current.y;
-    }
+  const middleX = (previous.x + current.x) / 2;
+  const middleY = (previous.y + current.y) / 2;
+  const bend = i % 2 === 0 ? 14 : -14;
 
+  if (Math.abs(current.y - previous.y) < 1) {
+    d += ' Q ' + middleX + ' ' + (middleY + bend) +
+         ' ' + current.x + ' ' + current.y;
+  } else {
+    d += ' Q ' + (middleX + bend) + ' ' + middleY +
+         ' ' + current.x + ' ' + current.y;
+  }
+}
     pathLine.innerHTML =
       '<path d="' + d + '" fill="none" ' +
       'stroke="#b9a7ed" stroke-width="5" ' +
