@@ -601,14 +601,18 @@ function showSeasons() {
   showScreen('seasons');
 }
 
+
 function openLevels(seasonIndex) {
   const season = SEASONS[seasonIndex];
   const p = profile();
+  const levelList = $('level-list');
+  const pathLine = $('level-path-line');
 
   $('season-title').textContent =
     'Saison ' + (seasonIndex + 1) + ' – ' + season.name;
 
-  $('level-list').innerHTML = '';
+  levelList.innerHTML = '';
+  pathLine.innerHTML = '';
 
   for (let level = season.start; level <= season.end; level++) {
     const unlocked = level <= p.max;
@@ -618,12 +622,19 @@ function openLevels(seasonIndex) {
     const button = document.createElement('button');
     button.className = 'btn choice level-card';
 
+    const index = level - season.start;
+    const row = Math.floor(index / 5);
+    const position = index % 5;
+    const column = row % 2 === 0 ? position : 4 - position;
+
+    button.style.gridColumn = String(column + 1);
+    button.style.gridRow = String(row + 1);
+
     if (!unlocked) {
       button.classList.add('level-locked');
       button.disabled = true;
       button.innerHTML =
-        '<span class="level-number">🔒 Niveau ' + level + '</span>' +
-        '<span class="level-status">À débloquer</span>';
+        '<span class="level-number">🔒 Niveau ' + level + '</span>';
     } else {
       button.classList.add(
         completed ? 'level-completed' : 'level-available'
@@ -634,19 +645,55 @@ function openLevels(seasonIndex) {
         (completed ? '🏆 ' : '🎨 ') +
         'Niveau ' + level +
         '</span>' +
-        '<span class="level-stars">' + starsFor(level) + '</span>' +
-        '<span class="level-status">' +
-        (completed ? 'Terminé' : 'À jouer') +
-        '</span>';
+        '<span class="level-stars">' + starsFor(level) + '</span>';
 
       button.onclick = () => startLevel(level);
     }
 
-    $('level-list').appendChild(button);
+    levelList.appendChild(button);
   }
 
   showScreen('levels');
+
+  requestAnimationFrame(() => {
+    const buttons = Array.from(
+      levelList.querySelectorAll('.level-card')
+    );
+
+    if (buttons.length < 2) return;
+
+    const wrapper = $('level-path');
+    const rect = wrapper.getBoundingClientRect();
+
+    pathLine.setAttribute('viewBox', '0 0 ' + rect.width + ' ' + rect.height);
+    pathLine.setAttribute('preserveAspectRatio', 'none');
+
+    const points = buttons.map(button => {
+      const r = button.getBoundingClientRect();
+      return {
+        x: r.left + r.width / 2 - rect.left,
+        y: r.top + r.height / 2 - rect.top
+      };
+    });
+
+    let d = 'M ' + points[0].x + ' ' + points[0].y;
+
+    for (let i = 1; i < points.length; i++) {
+      const previous = points[i - 1];
+      const current = points[i];
+      const middleY = (previous.y + current.y) / 2;
+
+      d += ' Q ' + previous.x + ' ' + middleY +
+           ' ' + current.x + ' ' + current.y;
+    }
+
+    pathLine.innerHTML =
+      '<path d="' + d + '" fill="none" ' +
+      'stroke="#b9a7ed" stroke-width="5" ' +
+      'stroke-linecap="round" stroke-linejoin="round"/>';
+  });
 }
+
 function showDifficulties() {
   showScreen('difficulty');
 }
