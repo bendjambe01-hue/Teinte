@@ -520,7 +520,7 @@ for (let i = 0; i < 35; i++) {
 }
 
     $('again').onclick = () => startLevel(L);
-    $('continue').onclick = () => {
+     $('continue').onclick = () => {
       if (L < 80) {
         if (L + 1 <= profile().max) {
           startLevel(L + 1);
@@ -528,8 +528,24 @@ for (let i = 0; i < 35; i++) {
           openLevels(seasonOf(L));
         }
       } else {
-        showSeasons();
-        alert('Félicitations ! Tu as terminé les 80 niveaux de cette difficulté !');
+        const index = DIFFICULTY_KEYS.indexOf(currentDifficulty);
+        const nextDifficulty = DIFFICULTY_KEYS[index + 1];
+
+        if (nextDifficulty) {
+          alert(
+            'Félicitations ! Tu as terminé les 80 niveaux de ' +
+            DIFFICULTIES[currentDifficulty].name +
+            ' ! La difficulté ' +
+            DIFFICULTIES[nextDifficulty].name +
+            ' est maintenant débloquée !'
+          );
+          currentDifficulty = nextDifficulty;
+          saveProfiles();
+          showSeasons();
+        } else {
+          alert('Félicitations ! Tu as terminé les 80 niveaux de Teinte ! Tu es un véritable maître des couleurs !');
+          showDifficulties();
+        }
       }
     };
 
@@ -702,11 +718,35 @@ function openLevels(seasonIndex) {
 }
 
 function showDifficulties() {
+  const buttons = $('difficulty').querySelectorAll('[data-difficulty]');
+
+  buttons.forEach(button => {
+    const index = DIFFICULTY_KEYS.indexOf(button.dataset.difficulty);
+    const unlocked = index === 0 ||
+      profiles[DIFFICULTY_KEYS[index - 1]].max >= 81;
+
+    button.disabled = !unlocked;
+
+    const name = DIFFICULTIES[button.dataset.difficulty].name;
+    button.textContent = unlocked ? name : '🔒 ' + name;
+  });
+
   showScreen('difficulty');
 }
 
 function chooseDifficulty(key) {
-  if (!DIFFICULTIES[key]) return;
+  const index = DIFFICULTY_KEYS.indexOf(key);
+
+  if (index === -1) return;
+
+  if (index > 0) {
+    const previousDifficulty = DIFFICULTY_KEYS[index - 1];
+    const previousProgress = profiles[previousDifficulty];
+
+    if (!previousProgress || previousProgress.max < 81) {
+      return;
+    }
+  }
 
   currentDifficulty = key;
   saveProfiles();
@@ -793,8 +833,17 @@ function boot() {
   showScreen('home');
 
   const savedDifficulty = localStorage.getItem('teinte_difficulte');
-  if (DIFFICULTIES[savedDifficulty]) currentDifficulty = savedDifficulty;
+  const savedIndex = DIFFICULTY_KEYS.indexOf(savedDifficulty);
 
+  if (
+    savedIndex >= 0 &&
+    (savedIndex === 0 ||
+      profiles[DIFFICULTY_KEYS[savedIndex - 1]].max >= 81)
+  ) {
+    currentDifficulty = savedDifficulty;
+  } else {
+    currentDifficulty = 'debutant';
+  }
   if (restoreGame(currentDifficulty)) {
     drawGame();
     showScreen('game');
