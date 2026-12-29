@@ -851,10 +851,10 @@ function chooseDifficulty(key) {
     }
   }
 
-  currentDifficulty = key;
+ currentDifficulty = key;
 saveProfiles();
 
-openLevels(0);
+showSeasons();
 }
 
 $('start').onclick = showDifficulties;
