@@ -100,7 +100,14 @@ button{touch-action:manipulation}
   width: 100%;
 }
 
-#season-list,
+#season-list {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  position: relative;
+  padding: 12px 4px;
+}
+
 #level-list {
   display: flex;
   flex-direction: column;
@@ -303,6 +310,23 @@ button{touch-action:manipulation}
 
 #season-list .season-card:disabled {
   opacity: 0.55;
+}
+
+/* Chemin reliant les saisons */
+#season-list .season-card {
+  position: relative;
+}
+
+#season-list .season-card:not(:last-child)::after {
+  content: "〰";
+  position: absolute;
+  left: 50%;
+  bottom: -29px;
+  transform: translateX(-50%);
+  color: #a995df;
+  font-size: 28px;
+  line-height: 1;
+  pointer-events: none;
 }
 
 /* Parcours circulaire des niveaux */
