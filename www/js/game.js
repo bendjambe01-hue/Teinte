@@ -519,35 +519,37 @@ for (let i = 0; i < 35; i++) {
   setTimeout(() => piece.remove(), 3500);
 }
 
-    $('again').onclick = () => startLevel(L);
-     $('continue').onclick = () => {
-      if (L < 80) {
-        if (L + 1 <= profile().max) {
-          startLevel(L + 1);
-        } else {
-          openLevels(seasonOf(L));
-        }
-      } else {
-        const index = DIFFICULTY_KEYS.indexOf(currentDifficulty);
-        const nextDifficulty = DIFFICULTY_KEYS[index + 1];
+  $('again').onclick = () => startLevel(L);
 
-        if (nextDifficulty) {
-          alert(
-            'Félicitations ! Tu as terminé les 80 niveaux de ' +
-            DIFFICULTIES[currentDifficulty].name +
-            ' ! La difficulté ' +
-            DIFFICULTIES[nextDifficulty].name +
-            ' est maintenant débloquée !'
-          );
-          currentDifficulty = nextDifficulty;
-          saveProfiles();
-          showSeasons();
-        } else {
-          alert('Félicitations ! Tu as terminé les 80 niveaux de Teinte ! Tu es un véritable maître des couleurs !');
-          showDifficulties();
-        }
-      }
-    };
+$('continue').onclick = () => {
+  if (L < 80) {
+    openLevels(seasonOf(L + 1));
+  } else {
+    const index = DIFFICULTY_KEYS.indexOf(currentDifficulty);
+    const nextDifficulty = DIFFICULTY_KEYS[index + 1];
+
+    if (nextDifficulty) {
+      alert(
+        'Félicitations ! Tu as terminé les 80 niveaux de ' +
+        DIFFICULTIES[currentDifficulty].name +
+        ' ! La difficulté ' +
+        DIFFICULTIES[nextDifficulty].name +
+        ' est maintenant débloquée !'
+      );
+
+      currentDifficulty = nextDifficulty;
+      saveProfiles();
+      openLevels(0);
+    } else {
+      alert(
+        'Félicitations ! Tu as terminé les 80 niveaux de Teinte ! ' +
+        'Tu es un véritable maître des couleurs !'
+      );
+
+      showDifficulties();
+    }
+  }
+};
 
     return;
   }
@@ -663,7 +665,16 @@ function openLevels(seasonIndex) {
         '</span>' +
         '<span class="level-stars">' + starsFor(level) + '</span>';
 
-      button.onclick = () => startLevel(level);
+     button.onclick = () => {
+  const saved = savedGames[currentDifficulty];
+
+  if (saved && saved.level === level && restoreGame(currentDifficulty)) {
+    drawGame();
+    showScreen('game');
+  } else {
+    startLevel(level);
+  }
+};
     }
 
     levelList.appendChild(button);
@@ -860,12 +871,7 @@ function boot() {
     currentDifficulty = 'debutant';
   }
 
-  if (restoreGame(currentDifficulty)) {
-    drawGame();
-    showScreen('game');
-  } else {
-    showSeasons();
-  }
+  openLevels(seasonOf(profile().max));
 }
 
 const originalSaveProfiles = saveProfiles;
