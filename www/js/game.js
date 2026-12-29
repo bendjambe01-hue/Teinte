@@ -530,7 +530,21 @@ for (let i = 0; i < 35; i++) {
 
 $('continue').onclick = () => {
   if (L < 80) {
-    openLevels(seasonOf(L + 1));
+    const progress = profile().max;
+    const nextSeason = seasonOf(Math.min(progress, 80));
+
+    const savedPosition =
+      sessionStorage.getItem('teinte_pion_depart');
+
+    if (
+      savedPosition !== null &&
+      Number.isFinite(Number(savedPosition)) &&
+      seasonOf(Math.min(Number(savedPosition), 80)) !== nextSeason
+    ) {
+      sessionStorage.setItem('teinte_pion_saison', 'true');
+    }
+
+    openLevels(nextSeason);
   } else {
     const index = DIFFICULTY_KEYS.indexOf(currentDifficulty);
     const nextDifficulty = DIFFICULTY_KEYS[index + 1];
@@ -545,6 +559,10 @@ $('continue').onclick = () => {
       );
 
       currentDifficulty = nextDifficulty;
+
+      sessionStorage.removeItem('teinte_pion_depart');
+      sessionStorage.removeItem('teinte_pion_saison');
+
       saveProfiles();
       openLevels(0);
     } else {
@@ -557,7 +575,6 @@ $('continue').onclick = () => {
     }
   }
 };
-
     return;
   }
 
@@ -740,15 +757,22 @@ function openLevels(seasonIndex) {
 
    const pawnPoint = points[pawnIndex];
 
-const previousPosition = Number(
-  sessionStorage.getItem('teinte_pion_depart')
-);
+const savedPosition = sessionStorage.getItem('teinte_pion_depart');
+
+const previousPosition = savedPosition === null
+  ? NaN
+  : Number(savedPosition);
+
+const seasonChange =
+  sessionStorage.getItem('teinte_pion_saison') === 'true';
 
 const canAnimate =
   Number.isFinite(previousPosition) &&
-  previousPosition >= season.start &&
-  previousPosition <= season.end;
-
+  (
+    (previousPosition >= season.start &&
+     previousPosition <= season.end) ||
+    seasonChange
+  );
 let animation = '';
 
 if (canAnimate) {
@@ -762,13 +786,18 @@ if (canAnimate) {
   const dx = startPoint.x - pawnPoint.x;
   const dy = startPoint.y - pawnPoint.y;
 
-  if (startIndex !== pawnIndex) {
-    animation =
-      '<animateTransform attributeName="transform" ' +
-      'type="translate" ' +
-      'from="' + dx + ' ' + dy + '" ' +
-      'to="0 0" dur="0.8s" fill="freeze"/>';
-  }
+ if (seasonChange) {
+  animation =
+    '<animateTransform attributeName="transform" ' +
+    'type="translate" from="0 -35" to="0 0" ' +
+    'dur="0.8s" fill="freeze"/>';
+} else if (startIndex !== pawnIndex) {
+  animation =
+    '<animateTransform attributeName="transform" ' +
+    'type="translate" ' +
+    'from="' + dx + ' ' + dy + '" ' +
+    'to="0 0" dur="0.8s" fill="freeze"/>';
+}
 }
 
 pathLine.innerHTML +=
@@ -783,6 +812,7 @@ pathLine.innerHTML +=
   '</g>';
 
 sessionStorage.removeItem('teinte_pion_depart');
+sessionStorage.removeItem('teinte_pion_saison');
   });
 }
 
@@ -818,9 +848,9 @@ function chooseDifficulty(key) {
   }
 
   currentDifficulty = key;
-  saveProfiles();
+saveProfiles();
 
-  showSeasons();
+openLevels(0);
 }
 
 $('start').onclick = showDifficulties;
