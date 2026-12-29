@@ -807,12 +807,12 @@ if (seasonChange) {
 pathLine.innerHTML +=
   '<g class="player-pawn">' +
   animation +
-  '<circle cx="' + pawnPoint.x + '" cy="' +
-  (pawnPoint.y - 25) +
-  '" r="8" fill="#ffca5c" stroke="#fff" stroke-width="3"/>' +
+ '<circle cx="' + pawnPoint.x + '" cy="' +
+  (pawnPoint.y - 29) +
+  '" r="10" fill="#ff9f1c" stroke="#fff" stroke-width="3"/>' +
   '<circle cx="' + pawnPoint.x + '" cy="' +
   (pawnPoint.y - 10) +
-  '" r="11" fill="#ffca5c" stroke="#fff" stroke-width="3"/>' +
+  '" r="14" fill="#ff9f1c" stroke="#fff" stroke-width="3"/>' +
   '</g>';
 
 sessionStorage.removeItem('teinte_pion_depart');
