@@ -51,7 +51,36 @@
 
   <p class="home-footer">B.B.A.U. · Un jeu de réflexion</p>
 </section>
+<section id="world-map" class="screen" hidden>
+  <h2>🌍 Carte de l'aventure</h2>
+  <p>Choisis ton prochain monde !</p>
 
+  <div id="world-list">
+
+    <button class="btn choice world-card" data-world="debutant">
+      🌱 Monde Débutant
+      <small>80 niveaux</small>
+    </button>
+
+    <button class="btn choice world-card" data-world="amateur" disabled>
+      🔒 Monde Amateur
+      <small>80 niveaux</small>
+    </button>
+
+    <button class="btn choice world-card" data-world="expert" disabled>
+      🔒 Monde Expert
+      <small>80 niveaux</small>
+    </button>
+
+    <button class="btn choice world-card" data-world="professionnel" disabled>
+      🔒 Monde Professionnel
+      <small>80 niveaux</small>
+    </button>
+
+  </div>
+
+  <button class="btn alt back">Retour</button>
+</section>
 <section id="difficulty" class="screen" hidden>
   <h2>Choisis ta difficulté</h2>
   <button class="btn choice" data-difficulty="debutant">Débutant</button>
