@@ -894,3 +894,67 @@ h1 {
 #season-list .season-card:not(:disabled):active {
   transform: scale(0.96);
 }
+
+/* Grande carte des quatre mondes */
+#world-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 35px;
+  padding: 25px 8px;
+}
+
+#world-list .world-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 90%;
+  min-height: 115px;
+  border-radius: 24px;
+  border: 2px solid rgba(255,255,255,.8);
+  color: #303653;
+  font-size: 1.15rem;
+  font-weight: bold;
+  white-space: normal;
+  box-shadow: 0 5px 15px rgba(50,50,80,.12);
+  transition: transform .2s ease;
+}
+
+#world-list .world-card small {
+  font-size: .8rem;
+  font-weight: normal;
+}
+
+#world-list .world-card:not(:last-child)::after {
+  content: "〰";
+  position: absolute;
+  left: 50%;
+  bottom: -36px;
+  transform: translateX(-50%);
+  color: #a995df;
+  font-size: 32px;
+  pointer-events: none;
+}
+
+#world-list [data-world="debutant"] {
+  background: linear-gradient(120deg,#d9f4df,#effff1);
+}
+
+#world-list [data-world="amateur"] {
+  background: linear-gradient(120deg,#dceaff,#f0f6ff);
+}
+
+#world-list [data-world="expert"] {
+  background: linear-gradient(120deg,#f9dfc9,#fff0e3);
+}
+
+#world-list [data-world="professionnel"] {
+  background: linear-gradient(120deg,#e7dcff,#f5efff);
+}
+
+#world-list .world-card:disabled {
+  opacity: .65;
+}
