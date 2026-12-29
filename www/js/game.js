@@ -483,10 +483,17 @@ function play(color) {
     const score = moves <= par ? 3 : moves <= par + 1 ? 2 : 1;
     const p = profile();
 
-    if (score > (p.stars[L] || 0)) p.stars[L] = score;
-    p.max = Math.max(p.max, Math.min(81, L + 1));
-    p.hints = Math.min(p.hints + 1, 9);
+  if (score > (p.stars[L] || 0)) p.stars[L] = score;
 
+const previousPosition = p.max;
+p.max = Math.max(p.max, Math.min(81, L + 1));
+
+sessionStorage.setItem(
+  'teinte_pion_depart',
+  String(previousPosition)
+);
+
+p.hints = Math.min(p.hints + 1, 9);
     saveProfiles();
     drawGame();
 
@@ -731,17 +738,51 @@ function openLevels(seasonIndex) {
       Math.min(points.length - 1, p.max - season.start)
     );
 
-    const pawnPoint = points[pawnIndex];
+   const pawnPoint = points[pawnIndex];
 
-    pathLine.innerHTML +=
-      '<g class="player-pawn">' +
-      '<circle cx="' + pawnPoint.x + '" cy="' +
-      (pawnPoint.y - 25) +
-      '" r="8" fill="#ffca5c" stroke="#fff" stroke-width="3"/>' +
-      '<circle cx="' + pawnPoint.x + '" cy="' +
-      (pawnPoint.y - 10) +
-      '" r="11" fill="#ffca5c" stroke="#fff" stroke-width="3"/>' +
-      '</g>';
+const previousPosition = Number(
+  sessionStorage.getItem('teinte_pion_depart')
+);
+
+const canAnimate =
+  Number.isFinite(previousPosition) &&
+  previousPosition >= season.start &&
+  previousPosition <= season.end;
+
+let animation = '';
+
+if (canAnimate) {
+  const startIndex = Math.max(
+    0,
+    Math.min(points.length - 1, previousPosition - season.start)
+  );
+
+  const startPoint = points[startIndex];
+
+  const dx = startPoint.x - pawnPoint.x;
+  const dy = startPoint.y - pawnPoint.y;
+
+  if (startIndex !== pawnIndex) {
+    animation =
+      '<animateTransform attributeName="transform" ' +
+      'type="translate" ' +
+      'from="' + dx + ' ' + dy + '" ' +
+      'to="0 0" dur="0.8s" fill="freeze"/>';
+  }
+}
+
+pathLine.innerHTML +=
+  '<g class="player-pawn">' +
+  animation +
+  '<circle cx="' + pawnPoint.x + '" cy="' +
+  (pawnPoint.y - 25) +
+  '" r="8" fill="#ffca5c" stroke="#fff" stroke-width="3"/>' +
+  '<circle cx="' + pawnPoint.x + '" cy="' +
+  (pawnPoint.y - 10) +
+  '" r="11" fill="#ffca5c" stroke="#fff" stroke-width="3"/>' +
+  '</g>';
+
+sessionStorage.removeItem('teinte_pion_depart');
   });
 }
 
