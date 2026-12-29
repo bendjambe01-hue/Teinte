@@ -898,7 +898,7 @@ h1 {
 /* Grande carte des quatre mondes */
 #world-list {
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   align-items: center;
   gap: 35px;
   padding: 25px 8px;
