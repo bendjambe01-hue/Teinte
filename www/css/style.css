@@ -424,11 +424,8 @@ button{touch-action:manipulation}
 .player-pawn {
   z-index: 2;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
-  transform-box: fill-box;
-  transform-origin: center;
   animation: pawn-arrive 0.7s ease-out;
 }
-
 @keyframes pawn-arrive {
   from {
     opacity: 0.3;
