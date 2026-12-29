@@ -423,9 +423,19 @@ button{touch-action:manipulation}
 /* Pion du joueur sur le parcours */
 .player-pawn {
   z-index: 2;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
-  animation: pawn-arrive 0.7s ease-out;
+  filter: drop-shadow(0 2px 4px rgba(255, 159, 28, 0.8));
+  animation: pawn-arrive 0.7s ease-out, pawn-glow 2s ease-in-out infinite;
 }
+
+@keyframes pawn-glow {
+  0%, 100% {
+    filter: drop-shadow(0 2px 4px rgba(255, 159, 28, 0.5));
+  }
+  50% {
+    filter: drop-shadow(0 2px 9px rgba(255, 159, 28, 1));
+  }
+}
+
 @keyframes pawn-arrive {
   from {
     opacity: 0.3;
