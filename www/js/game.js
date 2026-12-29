@@ -830,8 +830,6 @@ $('daily').onclick = () => {
 };
 
 function boot() {
-  showScreen('home');
-
   const savedDifficulty = localStorage.getItem('teinte_difficulte');
   const savedIndex = DIFFICULTY_KEYS.indexOf(savedDifficulty);
 
@@ -844,9 +842,12 @@ function boot() {
   } else {
     currentDifficulty = 'debutant';
   }
+
   if (restoreGame(currentDifficulty)) {
     drawGame();
     showScreen('game');
+  } else {
+    showSeasons();
   }
 }
 
