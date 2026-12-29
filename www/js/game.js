@@ -781,13 +781,12 @@ if (canAnimate) {
     0,
     Math.min(points.length - 1, previousPosition - season.start)
   );
+const startPoint = points[startIndex];
 
-  const startPoint = points[startIndex];
+const dx = startPoint.x - pawnPoint.x;
+const dy = startPoint.y - pawnPoint.y;
 
-  const dx = startPoint.x - pawnPoint.x;
-  const dy = startPoint.y - pawnPoint.y;
-
- if (seasonChange) {
+if (seasonChange) {
   animation =
     '<animateTransform attributeName="transform" ' +
     'type="translate" from="0 -35" to="0 0" ' +
@@ -797,7 +796,11 @@ if (canAnimate) {
     '<animateTransform attributeName="transform" ' +
     'type="translate" ' +
     'from="' + dx + ' ' + dy + '" ' +
-    'to="0 0" dur="0.8s" fill="freeze"/>';
+    'to="0 0" dur="1.5s" ' +
+    'calcMode="spline" ' +
+    'keyTimes="0;1" ' +
+    'keySplines="0.4 0 0.2 1" ' +
+    'fill="freeze"/>';
 }
 }
 
