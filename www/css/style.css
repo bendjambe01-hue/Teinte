@@ -420,6 +420,12 @@ button{touch-action:manipulation}
   z-index: 1;
 }
 
+/* Pion du joueur sur le parcours */
+.player-pawn {
+  z-index: 2;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+}
+
 /* Nouvel accueil Teinte */
 .home-new {
   justify-content: center;
