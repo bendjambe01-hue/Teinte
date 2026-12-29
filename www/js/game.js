@@ -714,6 +714,23 @@ function openLevels(seasonIndex) {
       '<path d="' + d + '" fill="none" ' +
       'stroke="#b9a7ed" stroke-width="5" ' +
       'stroke-linecap="round" stroke-linejoin="round"/>';
+
+    const pawnIndex = Math.max(
+      0,
+      Math.min(points.length - 1, p.max - season.start)
+    );
+
+    const pawnPoint = points[pawnIndex];
+
+    pathLine.innerHTML +=
+      '<g class="player-pawn">' +
+      '<circle cx="' + pawnPoint.x + '" cy="' +
+      (pawnPoint.y - 25) +
+      '" r="8" fill="#ffca5c" stroke="#fff" stroke-width="3"/>' +
+      '<circle cx="' + pawnPoint.x + '" cy="' +
+      (pawnPoint.y - 10) +
+      '" r="11" fill="#ffca5c" stroke="#fff" stroke-width="3"/>' +
+      '</g>';
   });
 }
 
