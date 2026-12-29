@@ -895,7 +895,7 @@ $('difficulty').querySelectorAll('[data-difficulty]').forEach(button => {
 });
 
 $('difficulty').querySelector('.back').onclick = () => showScreen('home');
-$('seasons').querySelector('.back').onclick = showDifficulties;
+$('seasons').querySelector('.back').onclick = showWorldMap;
 $('levels').querySelector('.back').onclick = showSeasons;
 $('settings-screen').querySelector('.back').onclick = () => showScreen('home');
 
@@ -970,9 +970,8 @@ function boot() {
     currentDifficulty = 'debutant';
   }
 
-  openLevels(seasonOf(profile().max));
+  showScreen('home');
 }
-
 const originalSaveProfiles = saveProfiles;
 saveProfiles = function() {
   try {
