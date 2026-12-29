@@ -322,8 +322,9 @@ function restoreGame(difficulty) {
     (v === OBSTACLE || (v >= 0 && v < s.k))
   )) return false;
 
-  L = s.level;
-  n = s.n;
+ L = s.level;
+COLORS = PALETTES[Math.floor((L - 1) / 5) % PALETTES.length];
+n = s.n;
   k = s.k;
   g = s.grid.slice();
   moves = s.moves;
