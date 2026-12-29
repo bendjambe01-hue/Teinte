@@ -857,7 +857,31 @@ saveProfiles();
 showSeasons();
 }
 
-$('start').onclick = showDifficulties;
+$('start').onclick = showWorldMap;
+function showWorldMap() {
+  const buttons = $('world-list').querySelectorAll('[data-world]');
+
+  buttons.forEach(button => {
+    const index = DIFFICULTY_KEYS.indexOf(button.dataset.world);
+    const unlocked = index === 0 ||
+      profiles[DIFFICULTY_KEYS[index - 1]].max >= 81;
+
+    button.disabled = !unlocked;
+
+    const name = DIFFICULTIES[button.dataset.world].name;
+    button.innerHTML = `${unlocked ? '🌍' : '🔒'} Monde ${name}<small>80 niveaux</small>`;
+  });
+
+  showScreen('world-map');
+}
+
+$('world-map').querySelector('.back').onclick = () => showScreen('home');
+$('world-list').querySelectorAll('[data-world]').forEach(button => {
+  button.onclick = () => {
+    if (button.disabled) return;
+    chooseDifficulty(button.dataset.world);
+  };
+});
 $('settings').onclick = () => showScreen('settings-screen');
 $('sound-toggle').onclick = () => {
   soundEnabled = !soundEnabled;
