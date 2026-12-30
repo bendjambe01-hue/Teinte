@@ -528,7 +528,6 @@ for (let i = 0; i < 35; i++) {
 }
 
   $('again').onclick = () => startLevel(L);
-
 $('continue').onclick = () => {
   if (L < 80) {
     const progress = profile().max;
@@ -554,26 +553,21 @@ $('continue').onclick = () => {
       alert(
         'Félicitations ! Tu as terminé les 80 niveaux de ' +
         DIFFICULTIES[currentDifficulty].name +
-        ' ! La difficulté ' +
+        ' ! Le mode ' +
         DIFFICULTIES[nextDifficulty].name +
-        ' est maintenant débloquée !'
+        ' est maintenant débloqué !'
       );
-
-      currentDifficulty = nextDifficulty;
-
-      sessionStorage.removeItem('teinte_pion_depart');
-      sessionStorage.removeItem('teinte_pion_saison');
-
-      saveProfiles();
-      openLevels(0);
     } else {
       alert(
         'Félicitations ! Tu as terminé les 80 niveaux de Teinte ! ' +
         'Tu es un véritable maître des couleurs !'
       );
-
-      showDifficulties();
     }
+
+    sessionStorage.removeItem('teinte_pion_depart');
+    sessionStorage.removeItem('teinte_pion_saison');
+
+    showWorldMap();
   }
 };
     return;
