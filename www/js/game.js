@@ -869,7 +869,7 @@ function showWorldMap() {
     button.disabled = !unlocked;
 
     const name = DIFFICULTIES[button.dataset.world].name;
-    button.innerHTML = `${unlocked ? '🌍' : '🔒'} Monde ${name}<small>80 niveaux</small>`;
+   button.innerHTML = `${unlocked ? '🌍' : '🔒'} Mode ${name}<small>80 niveaux</small>`;
   });
 
   showScreen('world-map');
